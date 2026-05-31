@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+  .cep-status { display: block; font-size: 0.8rem; margin-top: 0.25rem; min-height: 1.1rem; }
+  .cep-status--loading { color: var(--color-muted, #6b7280); }
+  .cep-status--ok      { color: var(--color-success, #16a34a); }
+  .cep-status--error   { color: var(--color-danger,  #dc2626); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 760px; margin: 0 auto;">
+
+  <div style="margin-bottom: var(--space-lg);">
+    <a href="{{ url_for('adoption.detail', post_id=post.id) }}" class="text-muted" style="font-size: 0.875rem;">
+      ← Voltar para o anúncio
+    </a>
+    <h1 style="margin-top: var(--space-sm);">Editar anúncio de adoção</h1>
+    <p class="text-muted">Atualize as informações do pet.</p>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data" novalidate data-edit-mode="true">
+    {{ form.hidden_tag() }}
+    <input type="hidden" id="photos-to-delete" name="photos_to_delete" value="">
+
+    {# SEÇÃO 1: Informações do anúncio #}
+    <div class="form-section">
+      <h3 class="form-section__title">📋 Informações do anúncio</h3>
+
+      <div class="form-group">
+        {{ form.title.label }}
+        {{ form.title(class="error" if form.title.errors else "") }}
+        {% for error in form.title.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          {{ form.pet_type.label }}
+          {{ form.pet_type(class="error" if form.pet_type.errors else "") }}
+          {% for error in form.pet_type.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="form-group">
+          {{ form.pet_size.label }}
+          {{ form.pet_size() }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        {{ form.description.label }}
+        {{ form.description(class="error" if form.description.errors else "", rows=5) }}
+        {% for error in form.description.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+    </div>
+
+    {# SEÇÃO 2: Características do pet #}
+    <div class="form-section">
+      <h3 class="form-section__title">{{ icon("paw", size=16) }} Características do pet</h3>
+
+      <div class="form-row">
+        <div class="form-group">
+          {{ form.pet_name.label }}
+          {{ form.pet_name() }}
+        </div>
+        <div class="form-group">
+          {{ form.pet_breed.label }}
+          {{ form.pet_breed() }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        {{ form.pet_color.label }}
+        {{ form.pet_color() }}
+      </div>
+
+      <div class="form-row" style="align-items: center;">
+        <div class="form-group">
+          <label style="display: flex; align-items: center; gap: var(--space-sm); cursor: pointer; font-weight: 500;">
+            {{ form.is_neutered() }}
+            {{ icon("scissors", size=16) }} Castrado
+          </label>
+        </div>
+        <div class="form-group">
+          <label style="display: flex; align-items: center; gap: var(--space-sm); cursor: pointer; font-weight: 500;">
+            {{ form.is_vaccinated() }}
+            {{ icon("shield-check", size=16) }} Vacinado
+          </label>
+        </div>
+      </div>
+    </div>
+
+    {# SEÇÃO 3: Requisitos para o adotante #}
+    <div class="form-section">
+      <h3 class="form-section__title">{{ icon("warning", size=16) }} Requisitos para o adotante</h3>
+
+      <div class="form-group">
+        {{ form.adopter_requirements.label }}
+        {{ form.adopter_requirements(rows=3) }}
+        <span class="form-hint">Descreva o perfil ideal do adotante.</span>
+      </div>
+    </div>
+
+    {# SEÇÃO 4: Localização #}
+    <div class="form-section">
+      <h3 class="form-section__title">{{ icon("map-pin", size=16) }} Localização</h3>
+
+      <div class="form-group">
+        {{ form.cep.label }}
+        {{ form.cep(id="cep-input") }}
+        <span class="cep-status"></span>
+        <span class="form-hint">Preencha o CEP para sugerir o endereço automaticamente.</span>
+      </div>
+
+      <div class="form-group">
+        {{ form.location.label }}
+        {{ form.location(id="location-field", class="error" if form.location.errors else "") }}
+        <span class="form-hint">Alterar o endereço atualiza o mapa automaticamente.</span>
+        {% for error in form.location.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+    </div>
+
+    {# SEÇÃO 5: Contato #}
+    <div class="form-section">
+      <h3 class="form-section__title">📞 Contato</h3>
+
+      <div class="form-row">
+        <div class="form-group">
+          {{ form.contact_phone.label }}
+          {{ form.contact_phone(class="error" if form.contact_phone.errors else "") }}
+          {% for error in form.contact_phone.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="form-group">
+          {{ form.contact_email.label }}
+          {{ form.contact_email() }}
+        </div>
+      </div>
+    </div>
+
+    {# SEÇÃO 6: Fotos existentes #}
+    {% if post.photos %}
+      <div class="form-section">
+        <h3 class="form-section__title">🖼️ Fotos atuais <small style="font-weight:400;color:var(--color-text-muted);">{{ post.photos|length }} / 6 — clique no × para remover</small></h3>
+        <div class="photo-grid">
+          {% for photo in post.photos %}
+            <div class="photo-grid-item existing-photo">
+              <img src="{{ photo.url }}" alt="Foto {{ loop.index }}">
+              {% if photo.is_primary %}
+                <span class="photo-grid-item__badge">Capa</span>
+              {% endif %}
+              <button type="button" class="photo-grid-item__remove" data-photo-id="{{ photo.id }}" aria-label="Remover foto {{ loop.index }}">×</button>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    {# SEÇÃO 7: Adicionar fotos #}
+    <div class="form-section">
+      <h3 class="form-section__title">📷 Adicionar fotos</h3>
+
+      <div class="form-group">
+        <div class="file-upload">
+          <span style="font-size: 2rem; display: block; margin-bottom: var(--space-sm);">📸</span>
+          {{ form.photos(id="photos", accept="image/*", multiple=True) }}
+          <span class="form-hint" style="margin-top: var(--space-sm);">
+            Até 6 fotos no total · JPG, PNG, GIF, WEBP
+          </span>
+        </div>
+        {% for error in form.photos.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        <div class="photo-grid" id="photo-preview"></div>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: var(--space-md); flex-wrap: wrap;">
+      {{ form.submit(class="btn btn--primary btn--lg") }}
+      <a href="{{ url_for('adoption.detail', post_id=post.id) }}" class="btn btn--ghost btn--lg">Cancelar</a>
+    </div>
+
+  </form>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/cep.js') }}"></script>
+{% endblock %}

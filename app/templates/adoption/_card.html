@@ -1,0 +1,52 @@
+<article class="pet-card">
+
+  <a href="{{ url_for('adoption.detail', post_id=post.id) }}" style="display:block;overflow:hidden;">
+    {% if post.primary_photo %}
+      <img src="{{ post.primary_photo.url }}"
+           alt="Foto de {{ post.pet_name or post.pet_type_label }}"
+           class="pet-card__image" loading="lazy">
+    {% else %}
+      <div class="pet-card__image--placeholder">
+        {% if post.pet_type == 'dog' %}{{ icon('dog', size=48) }}
+        {% elif post.pet_type == 'cat' %}{{ icon('cat', size=48) }}
+        {% elif post.pet_type == 'bird' %}{{ icon('bird', size=48) }}
+        {% else %}{{ icon('paw', size=48) }}{% endif %}
+      </div>
+    {% endif %}
+  </a>
+
+  <div class="pet-card__body">
+    <div class="pet-card__badges">
+      {% if post.is_adopted %}
+        <span class="badge badge--resolved">{{ icon('check-circle', size=12) }} Adotado</span>
+      {% else %}
+        <span class="badge badge--found">{{ icon('heart', size=12) }} Para adoção</span>
+      {% endif %}
+      <span class="badge" style="background:var(--color-border);color:var(--color-text-muted);">
+        {{ post.pet_type_label }}
+      </span>
+      {% if post.is_neutered %}
+        <span class="badge" style="background:#DCFCE7;color:#14532D;">{{ icon('scissors', size=11) }} Castrado</span>
+      {% endif %}
+      {% if post.is_vaccinated %}
+        <span class="badge" style="background:#DBEAFE;color:#1E3A5F;">{{ icon('shield-check', size=11) }} Vacinado</span>
+      {% endif %}
+    </div>
+
+    <h3 class="pet-card__title">
+      <a href="{{ url_for('adoption.detail', post_id=post.id) }}" style="color:inherit;">
+        {{ post.title }}
+      </a>
+    </h3>
+
+    <p class="pet-card__location">
+      {{ icon('map-pin', size=14) }} {{ post.location | truncate(50) }}
+    </p>
+  </div>
+
+  <div class="pet-card__footer">
+    <span class="pet-card__date">{{ post.created_at.strftime('%d/%m/%Y') }}</span>
+    <a href="{{ url_for('adoption.detail', post_id=post.id) }}" class="btn btn--outline btn--sm">Ver mais</a>
+  </div>
+
+</article>

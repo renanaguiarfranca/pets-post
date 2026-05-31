@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-lg);">
+    <h1>Todos os anúncios</h1>
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('posts.create') }}" class="btn btn--primary">
+        + Criar anúncio
+      </a>
+    {% endif %}
+  </div>
+
+  {# Filtros — links normais com degradação graciosa #}
+  <div class="filters" id="filters" role="group" aria-label="Filtrar anúncios">
+    <a href="{{ url_for('posts.list_posts') }}"
+       class="filter-btn {{ 'active' if not status_filter and not type_filter }}">
+      Todos
+    </a>
+    <a href="{{ url_for('posts.list_posts', status='lost') }}"
+       class="filter-btn {{ 'active' if status_filter == 'lost' }}">
+      {{ icon("x-circle", size=14) }} Perdidos
+    </a>
+    <a href="{{ url_for('posts.list_posts', status='found') }}"
+       class="filter-btn {{ 'active' if status_filter == 'found' }}">
+      {{ icon("check-circle", size=14) }} Encontrados
+    </a>
+    <a href="{{ url_for('posts.list_posts', pet_type='dog') }}"
+       class="filter-btn {{ 'active' if type_filter == 'dog' }}">
+      {{ icon("paw", size=14) }} Cachorros
+    </a>
+    <a href="{{ url_for('posts.list_posts', pet_type='cat') }}"
+       class="filter-btn {{ 'active' if type_filter == 'cat' }}">
+      {{ icon("paw", size=14) }} Gatos
+    </a>
+    <a href="{{ url_for('posts.list_posts', pet_type='bird') }}"
+       class="filter-btn {{ 'active' if type_filter == 'bird' }}">
+      {{ icon("paw", size=14) }} Pássaros
+    </a>
+    <a href="{{ url_for('posts.list_posts', pet_type='other') }}"
+       class="filter-btn {{ 'active' if type_filter == 'other' }}">
+      {{ icon("paw", size=14) }} Outros
+    </a>
+  </div>
+
+  {# Região dinâmica — substituída via AJAX sem reload #}
+  <div id="posts-grid" aria-live="polite" aria-atomic="true">
+    {% include 'posts/_grid.html' %}
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+<article class="pet-card">
+
+  <a href="{{ url_for('posts.detail', post_id=post.id) }}" style="display:block;overflow:hidden;">
+    {% if post.primary_photo %}
+      <img src="{{ post.primary_photo.url }}"
+           alt="Foto de {{ post.pet_name or post.pet_type_label }}"
+           class="pet-card__image" loading="lazy">
+    {% else %}
+      <div class="pet-card__image--placeholder">
+        {% if post.pet_type == 'dog' %}{{ icon('dog', size=48) }}
+        {% elif post.pet_type == 'cat' %}{{ icon('cat', size=48) }}
+        {% elif post.pet_type == 'bird' %}{{ icon('bird', size=48) }}
+        {% else %}{{ icon('paw', size=48) }}{% endif %}
+      </div>
+    {% endif %}
+  </a>
+
+  <div class="pet-card__body">
+    <div class="pet-card__badges">
+      {% if post.is_resolved %}
+        <span class="badge badge--resolved">{{ icon('check-circle', size=12) }} Resolvido</span>
+      {% elif post.status == 'lost' %}
+        <span class="badge badge--lost">{{ icon('x-circle', size=12) }} Perdido</span>
+      {% else %}
+        <span class="badge badge--found">{{ icon('check-circle', size=12) }} Encontrado</span>
+      {% endif %}
+      <span class="badge" style="background:var(--color-border);color:var(--color-text-muted);">
+        {{ post.pet_type_label }}
+      </span>
+    </div>
+
+    <h3 class="pet-card__title">
+      <a href="{{ url_for('posts.detail', post_id=post.id) }}" style="color:inherit;">
+        {{ post.title }}
+      </a>
+    </h3>
+
+    <p class="pet-card__location">
+      {{ icon('map-pin', size=14) }} {{ post.last_seen_location | truncate(50) }}
+    </p>
+  </div>
+
+  <div class="pet-card__footer">
+    <span class="pet-card__date">{{ post.created_at.strftime('%d/%m/%Y') }}</span>
+    <a href="{{ url_for('posts.detail', post_id=post.id) }}" class="btn btn--outline btn--sm">
+      Ver mais
+    </a>
+  </div>
+
+</article>

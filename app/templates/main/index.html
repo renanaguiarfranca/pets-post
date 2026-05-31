@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="hero">
+  <div class="container">
+    <h1 class="hero__title">
+      Ajude a reunir famílias<br>com seus <span>pets</span>
+    </h1>
+    <p class="hero__subtitle">
+      Encontrou um pet perdido? Perdeu seu animal?
+      Publique um anúncio e alcance pessoas da sua região em segundos.
+    </p>
+    <div class="hero__actions">
+      <a href="{{ url_for('posts.create', status='found') }}" class="btn btn--primary btn--lg">
+        {{ icon('megaphone', size=20) }} Encontrei um Pet
+      </a>
+      <a href="{{ url_for('posts.create', status='lost') }}" class="btn btn--outline btn--lg">
+        {{ icon('search', size=20) }} Meu Pet Está Perdido
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-md);margin-bottom:var(--space-lg);margin-top:var(--space-xl);">
+    <h2 class="section-title" style="margin-bottom:0;">Anúncios recentes</h2>
+    <a href="{{ url_for('posts.list_posts') }}" class="btn btn--ghost btn--sm">
+      Ver todos {{ icon('arrow-right', size=16) }}
+    </a>
+  </div>
+
+  <div class="filters">
+    <a href="{{ url_for('main.index') }}" class="filter-btn active">Todos</a>
+    <a href="{{ url_for('posts.list_posts', status='lost') }}" class="filter-btn">
+      {{ icon('x-circle', size=14) }} Perdidos
+    </a>
+    <a href="{{ url_for('posts.list_posts', status='found') }}" class="filter-btn">
+      {{ icon('check-circle', size=14) }} Encontrados
+    </a>
+    <a href="{{ url_for('posts.list_posts', pet_type='dog') }}" class="filter-btn">
+      {{ icon('paw', size=14) }} Cachorros
+    </a>
+    <a href="{{ url_for('posts.list_posts', pet_type='cat') }}" class="filter-btn">
+      {{ icon('paw', size=14) }} Gatos
+    </a>
+  </div>
+
+  {% if posts %}
+    <div class="grid grid--3">
+      {% for post in posts %}
+        {% include 'posts/_card.html' %}
+      {% endfor %}
+    </div>
+
+    <div class="text-center mt-lg">
+      <a href="{{ url_for('posts.list_posts') }}" class="btn btn--outline">
+        Ver todos os anúncios
+      </a>
+    </div>
+
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state__icon">{{ icon('paw', size=56, cls='icon-hero') }}</div>
+      <h3 class="empty-state__title">Nenhum anúncio ainda</h3>
+      <p>Seja o primeiro a publicar um anúncio e ajudar um pet a voltar para casa!</p>
+      <div style="margin-top:var(--space-lg);">
+        <a href="{{ url_for('posts.create') }}" class="btn btn--primary">
+          Criar primeiro anúncio
+        </a>
+      </div>
+    </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}

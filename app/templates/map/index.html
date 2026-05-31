@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""/>
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+      integrity="sha256-YU3qCpj/P06tdPBJGPax0bm6Q1wltfwjsho5TR4+TYc="
+      crossorigin=""/>
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
+      integrity="sha256-YSWCMtmNZNwqex4CEw1nQhvFub2lmU7vcCKP+XVwwXA="
+      crossorigin=""/>
+<style>
+  .map-page { display: flex; flex-direction: column; height: calc(100vh - var(--navbar-height, 64px)); }
+  .map-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    flex-shrink: 0;
+  }
+  .map-toolbar__title { font-weight: 600; margin-right: var(--space-sm); white-space: nowrap; }
+  .map-toolbar__filters { display: flex; gap: var(--space-xs); flex-wrap: wrap; }
+  #map { flex: 1; min-height: 400px; }
+  .map-legend-dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  /* Ícones personalizados dos marcadores */
+  .marker-pin {
+    width: 28px; height: 28px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid rgba(0,0,0,0.2);
+  }
+  .marker-pin span { transform: rotate(45deg); font-size: 13px; line-height: 1; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="map-page">
+
+  <div class="map-toolbar">
+    <span class="map-toolbar__title">🗺️ Mapa de Parceiros</span>
+
+    <div class="map-toolbar__filters" role="group" aria-label="Filtrar tipos de local">
+      <button class="filter-btn active" data-type="all">Todos</button>
+      <button class="filter-btn" data-type="foster_home">
+        <span class="map-legend-dot" style="background:#16a34a;"></span>{{ icon("home", size=16) }} Lares Temporários
+      </button>
+      <button class="filter-btn" data-type="petshop">
+        <span class="map-legend-dot" style="background:#2563eb;"></span>{{ icon("shopping-bag", size=16) }} Petshops
+      </button>
+      <button class="filter-btn" data-type="vet_clinic">
+        <span class="map-legend-dot" style="background:#dc2626;"></span>{{ icon("plus-circle", size=16) }} Clínicas
+      </button>
+    </div>
+
+    <button id="btn-locate" class="btn btn--outline btn--sm" style="margin-left: auto;">
+      {{ icon("map-pin", size=16) }} Minha localização
+    </button>
+  </div>
+
+  <div id="map" aria-label="Mapa de lares temporários, petshops e clínicas parceiras"></div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"
+        integrity="sha256-Hk4dIpcqOSb0hZjgyvFOP+cEmDXUKKNE/tT542ZbNQg="
+        crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/map-partners.js') }}"></script>
+{% endblock %}
